@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: zuno-support
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: WEBHOOK_TOKEN
+        sync: false
+      - key: GMAIL_ADDRESS
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Zuno Support
+      - key: MAX_UPLOAD_MB
+        value: "15"
