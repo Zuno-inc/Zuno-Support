@@ -2,7 +2,7 @@
 [zuno-inbound]
 exten => s,1,NoOp(Inbound Zuno Support call)
  same => n,Answer()
- same => n,Set(CALLER_SAFE=${FILTER(0-9+, ${CALLERID(num)})})
+ same => n,Set(CALLER_SAFE=${FILTER(0-9+,${CALLERID(num)})})
  same => n,Playback(custom/zuno-greeting)
  same => n,Playback(beep)
  same => n,Set(RECORDING=/var/spool/asterisk/monitor/zuno-${UNIQUEID}.wav)
