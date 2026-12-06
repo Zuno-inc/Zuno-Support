@@ -1,0 +1,15 @@
+; Inbound context example. Configure the SIP trunk to send calls to [zuno-inbound].
+[zuno-inbound]
+exten => s,1,NoOp(Inbound Zuno Support call)
+ same => n,Answer()
+ same => n,Set(CALLER_SAFE=${FILTER(0-9+, ${CALLERID(num)})})
+ same => n,Playback(custom/zuno-greeting)
+ same => n,Playback(beep)
+ same => n,Set(RECORDING=/var/spool/asterisk/monitor/zuno-${UNIQUEID}.wav)
+ same => n,Record(${RECORDING},5,120,k)
+ same => n,NoOp(Recording status: ${RECORD_STATUS})
+ same => n,GotoIf($["${RECORD_STATUS}" = "SUCCESS"]?upload:done)
+ same => n(upload),System(/usr/bin/curl --fail --silent --show-error --max-time 30 --retry 2 -X POST -H "X-Webhook-Token: ${ENV(ZUNO_WEBHOOK_TOKEN)}" -F "caller=${CALLER_SAFE}" -F "call_id=${UNIQUEID}" -F "audio=@${RECORDING};type=audio/wav" "${ENV(ZUNO_WEBHOOK_URL)}")
+ same => n,NoOp(Upload exit status: ${SYSTEMSTATUS})
+ same => n,Playback(vm-goodbye)
+ same => n(done),Hangup()
